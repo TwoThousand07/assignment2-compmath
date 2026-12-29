@@ -3,6 +3,7 @@ from pathlib import Path
 from common import write_results_csv
 from p1 import run_p1
 from p2 import run_p2
+from p3 import run_p3, check_determinants
 from p4 import run_p4
 from p5 import run_p5
 
@@ -10,9 +11,10 @@ from p5 import run_p5
 def main() -> None:
     p1_rows = run_p1()
     p2_rows = run_p2()
+    p3_rows = run_p3()
     p4_rows, X, P, L, U = run_p4()
     p5_rows, Q, D, pairs = run_p5()
-    write_results_csv([*p1_rows, *p2_rows, *p4_rows, *p5_rows], Path(__file__).with_name("results.csv"))
+    write_results_csv([*p1_rows, *p2_rows, *p3_rows, *p4_rows, *p5_rows], Path(__file__).with_name("results.csv"))
 
     print("P1 results:")
     for row in p1_rows:
@@ -20,6 +22,13 @@ def main() -> None:
               f"updates={row['updates'] or '-'}, status={row['status']}")
     print("\nP2 results:")
     for row in p2_rows:
+        print(f"{row['method']}: x={row['result']}, residual={row['residual']}, "
+              f"updates={row['updates'] or '-'}, status={row['status']}")
+    print("\nP3 determinant checks (custom, NumPy):")
+    for name, (own, reference) in check_determinants().items():
+        print(f"{name}: {own:.12g}, {reference:.12g}")
+    print("\nP3 results:")
+    for row in p3_rows:
         print(f"{row['method']}: x={row['result']}, residual={row['residual']}, "
               f"updates={row['updates'] or '-'}, status={row['status']}")
     print("\nP4 LU factorization (P @ B = L @ U):")
